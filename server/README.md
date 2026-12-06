@@ -62,7 +62,7 @@ npm run dev
 
 `client/.env.example` points the frontend at `http://localhost:5000/api` and sets `VITE_USE_MOCK=false`. Keep `client/.env` uncommitted. The existing mock UI remains available by setting `VITE_USE_MOCK=true`.
 
-The API listens on port `5000` by default. Configure `CLIENT_URLS` as a comma-separated list of allowed frontend origins (Vite defaults to `http://localhost:5173`).
+The API listens on port `5000` by default. Configure `CLIENT_URLS` as a comma-separated list of allowed frontend origins (for local Vite and the deployed client, use `http://localhost:5173,https://client-three-pi-14.vercel.app`). In Vercel, add the deployed client origin to the backend project's `CLIENT_URLS` environment variable and redeploy.
 
 ## Health check
 

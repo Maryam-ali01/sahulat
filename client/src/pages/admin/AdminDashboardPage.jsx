@@ -23,6 +23,52 @@ export function AdminDashboardPage() {
   return isMockEnabled ? <AdminDashboardDemo /> : <AdminDashboardLive />
 }
 
+function AdminDashboardLive() {
+  const { bookings, customers, providers, pending, dashboard, error, loading } = useAdmin()
+  const [reviewing, setReviewing] = useState(null)
+  const toast = useToast()
+  const verified = providers.filter((provider) => provider.status === 'verified').length
+
+  function exportCsv() {
+    const header = ['id', 'date', 'service', 'customer', 'provider', 'amount', 'status']
+    const csv = [header, ...bookings.map((row) => header.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`))]
+      .map((row) => row.join(',')).join('\n')
+    downloadBlob(new Blob([csv], { type: 'text/csv' }), 'sahulat-bookings.csv')
+    toast(`Exported ${bookings.length.toLocaleString('en-US')} bookings.`)
+  }
+
+  return (
+    <div className="mx-auto max-w-[1280px] space-y-6">
+      <PageHeader title="Dashboard overview" description="Live bookings, revenue and provider activity." actions={<Button variant="outline" leftIcon={Download} onClick={exportCsv}>Export bookings</Button>} />
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {loading && <p className="text-sm text-ink-500">Loading live administration data...</p>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminKpi hero label="Simulated wallet revenue" value={compactPKR(dashboard?.simulatedRevenuePkr || 0)} icon={CircleDollarSign} note="Wallet charges only; no external payment gateway is connected." />
+        <AdminKpi label="Bookings" value={(dashboard?.totalBookings || 0).toLocaleString('en-US')} icon={CalendarCheck} />
+        <AdminKpi label="Customers" value={customers.length.toLocaleString('en-US')} icon={UserPlus} />
+        <AdminKpi label="Verified providers" value={`${verified} / ${providers.length}`} icon={BadgeCheck} note={`${pending.length} waiting for review`} />
+      </div>
+      <VerificationQueue onReview={setReviewing} />
+      <Card className="min-w-0">
+        <h3 className="mb-4 text-heading-sm">Recent bookings</h3>
+        <ManagementTable
+          noun="bookings"
+          columns={bookingColumns}
+          rows={bookings}
+          searchText={bookingText}
+          filters={bookingFilters}
+          initialSort={{ key: 'date', dir: 'desc' }}
+        />
+      </Card>
+      <ProviderReviewModal
+        key={reviewing?.id}
+        provider={reviewing && providers.find((item) => item.id === reviewing.id)}
+        onClose={() => setReviewing(null)}
+      />
+    </div>
+  )
+}
+
 function AdminDashboardDemo() {
   const { bookings, customers, providers, pending } = useAdmin()
   const toast = useToast()
@@ -43,52 +89,6 @@ function AdminDashboardDemo() {
     if (value === 'custom' && !custom.from) {
       const r = makeRange('30d')
       setCustom({ from: r.from, to: r.to })
-    }
-
-    function AdminDashboardLive() {
-      const { bookings, customers, providers, pending, dashboard, error, loading } = useAdmin()
-      const [reviewing, setReviewing] = useState(null)
-      const toast = useToast()
-      const verified = providers.filter((provider) => provider.status === 'verified').length
-
-      function exportCsv() {
-        const header = ['id', 'date', 'service', 'customer', 'provider', 'amount', 'status']
-        const csv = [header, ...bookings.map((row) => header.map((key) => `"${String(row[key] ?? '').replace(/"/g, '""')}"`))]
-          .map((row) => row.join(',')).join('\n')
-        downloadBlob(new Blob([csv], { type: 'text/csv' }), 'sahulat-bookings.csv')
-        toast(`Exported ${bookings.length.toLocaleString('en-US')} bookings.`)
-      }
-
-      return (
-        <div className="mx-auto max-w-[1280px] space-y-6">
-          <PageHeader title="Dashboard overview" description="Live bookings, revenue and provider activity." actions={<Button variant="outline" leftIcon={Download} onClick={exportCsv}>Export bookings</Button>} />
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          {loading && <p className="text-sm text-ink-500">Loading live administration data...</p>}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <AdminKpi hero label="Simulated wallet revenue" value={compactPKR(dashboard?.simulatedRevenuePkr || 0)} icon={CircleDollarSign} note="Wallet charges only; no external payment gateway is connected." />
-            <AdminKpi label="Bookings" value={(dashboard?.totalBookings || 0).toLocaleString('en-US')} icon={CalendarCheck} />
-            <AdminKpi label="Customers" value={customers.length.toLocaleString('en-US')} icon={UserPlus} />
-            <AdminKpi label="Verified providers" value={`${verified} / ${providers.length}`} icon={BadgeCheck} note={`${pending.length} waiting for review`} />
-          </div>
-          <VerificationQueue onReview={setReviewing} />
-          <Card className="min-w-0">
-            <h3 className="mb-4 text-heading-sm">Recent bookings</h3>
-            <ManagementTable
-              noun="bookings"
-              columns={bookingColumns}
-              rows={bookings}
-              searchText={bookingText}
-              filters={bookingFilters}
-              initialSort={{ key: 'date', dir: 'desc' }}
-            />
-          </Card>
-          <ProviderReviewModal
-            key={reviewing?.id}
-            provider={reviewing && providers.find((item) => item.id === reviewing.id)}
-            onClose={() => setReviewing(null)}
-          />
-        </div>
-      )
     }
     setPreset(value)
   }

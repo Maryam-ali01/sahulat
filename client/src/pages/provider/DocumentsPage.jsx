@@ -23,8 +23,31 @@ export function ProviderDocumentsPage() {
   const [viewing, setViewing] = useState(null)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
   const inputs = useRef({})
   const locked = ['under_review', 'verified'].includes(data.verification.status)
+  const applicationReady = Boolean(
+    data.application.businessName.trim() &&
+    data.application.categories.split(',').some((item) => item.trim()) &&
+    data.application.areas.split(',').some((item) => item.trim()),
+  )
+
+  async function submitApplication() {
+    setError('')
+    if (!applicationReady) {
+      setError('Add your provider name, service categories, and at least one service area before submitting.')
+      return
+    }
+
+    setSubmitting(true)
+    const result = await actions.submitVerification()
+    setSubmitting(false)
+    if (!result?.ok) {
+      setError(result?.error || 'Could not submit the application.')
+      return
+    }
+    toast('Application submitted for admin review.')
+  }
 
   function handleFile(key, file) {
     if (!file) return
@@ -46,6 +69,9 @@ export function ProviderDocumentsPage() {
       {locked && <Alert tone="info">Documents are locked while your verification is {data.verification.status === 'verified' ? 'complete' : 'under review'}.</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
       {requestError && <Alert tone="error">{requestError}</Alert>}
+      {!isMockEnabled && !locked && (
+        <Alert tone="info">Selecting documents keeps them here until you submit your application for admin review.</Alert>
+      )}
 
       {!isMockEnabled && !locked && (
         <Card className="space-y-4">
@@ -125,6 +151,25 @@ export function ProviderDocumentsPage() {
           )
         })}
       </div>
+
+      {!isMockEnabled && !locked && (
+        <Card className="space-y-3">
+          <h2 className="text-heading-sm">Submit provider application</h2>
+          {!applicationReady && (
+            <p className="text-sm text-ink-500">Enter your provider name, service categories, and at least one service area above.</p>
+          )}
+          {uploaded < docTotal && (
+            <p className="text-sm text-ink-500">Upload all {docTotal} required documents to submit ({uploaded} of {docTotal} selected).</p>
+          )}
+          <Button
+            disabled={submitting || uploaded !== docTotal}
+            loading={submitting}
+            onClick={submitApplication}
+          >
+            Submit for admin review
+          </Button>
+        </Card>
+      )}
 
       <Modal open={Boolean(current)} onClose={() => setViewing(null)} title={current?.label} description={current?.file?.name} footer={<Button variant="secondary" onClick={() => setViewing(null)}>Close</Button>}>
         {current?.preview?.url ? (
