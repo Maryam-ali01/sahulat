@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface-muted font-sans text-ink-900 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink-900;
+  }
+
+  ::selection {
+    @apply bg-emerald-200 text-emerald-950;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-500 ring-offset-2;
+  }
+
+  img {
+    @apply max-w-full;
+  }
+}
+
+@layer components {
+  .text-display-xl-responsive {
+    @apply font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-display-xl;
+  }
+
+  .text-display-lg-responsive {
+    @apply font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-display-lg;
+  }
+
+  .text-display-md-responsive {
+    @apply font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-display-md;
+  }
+
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-emerald-500 to-emerald-800 bg-clip-text text-transparent;
+  }
+
+  .section-padding {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #b9c4bd transparent;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
